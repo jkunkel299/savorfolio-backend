@@ -117,6 +117,7 @@ public partial class AppDbContext : DbContext
                 .HasOne(d => d.Unit)
                 .WithMany(p => p.IngredientLists)
                 .HasForeignKey(d => d.UnitId)
+                .IsRequired(false) // Explicitly marks the FK as optional/nullable
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("unit_fk");
         });
