@@ -18,6 +18,11 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
         heuristicExtensions ?? throw new ArgumentNullException(nameof(heuristicExtensions));
 
     #region Title
+    /// <summary>
+    /// Extracts the title of the recipe from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the title from</param>
+    /// <returns>The extracted title of the recipe, or an empty string if not found</returns>
     public string ExtractTitle(IDocument document)
     {
         string recipeTitle = "";
@@ -43,6 +48,11 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
 
 
     #region Description
+    /// <summary>
+    /// Extracts the description of the recipe from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the description from</param>
+    /// <returns>The extracted description of the recipe, or an empty string if not found</returns>
     public string ExtractDescription(IDocument document)
     {
         string recipeDescription = "";
@@ -82,6 +92,12 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
     #endregion
 
     #region Prep/Cook Time
+    /// <summary>
+    /// Extracts the time (e.g., prep or cook time) near a specified label in the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the time from</param>
+    /// <param name="labelPattern">The label pattern to search for (e.g., "prep time")</param>
+    /// <returns>The extracted time near the label, or an empty string if not found</returns>
     public string ExtractTimeNearLabel(IDocument document, string labelPattern)
     {
         string bestMatch;
@@ -107,6 +123,11 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
     #endregion
 
     #region Servings
+    /// <summary>
+    /// Extracts the number of servings from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the servings from</param>
+    /// <returns>The extracted number of servings, or an empty string if not found</returns>
     public string ExtractServings(IDocument document)
     {
         // set the options for return
@@ -148,6 +169,11 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
 
 
     #region Tags
+    /// <summary>
+    /// Extracts various tags (e.g., recipe type, cuisine, meal type) from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the tags from</param>
+    /// <returns>A TagStringsDTO containing the extracted tags</returns>
     public TagStringsDTO ExtractTags(IDocument document)
     {
         string documentText = document.Body?.TextContent ?? string.Empty;
@@ -179,7 +205,12 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
     #endregion
 
 
-    // #region Dietary
+    #region Dietary
+    /// <summary>
+    /// Extracts dietary tags (e.g., gluten-free, vegan) from the document text
+    /// </summary>
+    /// <param name="documentText">The text content of the HTML document</param>
+    /// <returns>A list of extracted dietary tags</returns>
     [ExcludeFromCodeCoverage]
     public List<string> ExtractDietaryTags(string documentText)
     {
@@ -198,10 +229,14 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
         ;
         return dietary;
     }
-
-    // #endregion
+    #endregion
 
     #region Instructions
+    /// <summary>
+    /// Extracts the instructions from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the instructions from</param>
+    /// <returns>A list of InstructionDTO containing the extracted instructions</returns>
     public List<InstructionDTO> ExtractInstructions(IDocument document)
     {
         string[] terms = ["Instructions", "Directions"];
@@ -273,6 +308,7 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
             {
                 StepNumber = i + 1,
                 InstructionText = draftInstructions[i],
+                UpdateTimestamp = DateTime.UtcNow,
             };
             instructionDTOs.Add(instructionItem);
         }
@@ -283,6 +319,11 @@ public partial class FallbackHeuristics(IHeuristicExtensions heuristicExtensions
 
 
     #region Bake Temp
+    /// <summary>
+    /// Extracts the baking temperature from the HTML document
+    /// </summary>
+    /// <param name="document">The HTML document to extract the baking temperature from</param>
+    /// <returns>A tuple containing the temperature and its unit (e.g., "F" or "C"), or null if not found</returns>
     public (int? temp, string? temp_unit) ExtractBakeTemp(IDocument document)
     {
         int? temp = null;

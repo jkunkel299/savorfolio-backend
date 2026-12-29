@@ -12,7 +12,13 @@ public class IngListRepository(AppDbContext context) : IIngListRepository
 {
     private readonly AppDbContext _context = context;
 
-    // add new ingredient list records by recipe ID
+    /// <summary>
+    /// add new ingredient list records by recipe ID
+    /// </summary>
+    /// <param name="ingredientsData">List of ingredient data to add</param>
+    /// <param name="recipeId">ID of the recipe for which ingredients are being added</param>
+    /// <param name="sectionsData">List of section data related to the ingredients</param>
+    /// <returns>number of saved ingredients (int)</returns>
     public int AddNewRecipeIng(
         List<IngredientListDTO> ingredientsData,
         int recipeId,
@@ -46,6 +52,7 @@ public class IngListRepository(AppDbContext context) : IIngListRepository
                 UnitId = ingredient.UnitId == 0 ? null : ingredient.UnitId,
                 IngredientId = ingredient.IngredientId,
                 Qualifier = ingredient.Qualifier,
+                UpdateTimestamp = DateTime.UtcNow,
             };
 
             _context.IngredientLists.Add(newIngredient);
@@ -55,7 +62,11 @@ public class IngListRepository(AppDbContext context) : IIngListRepository
         return result;
     }
 
-    // get ingredients list for a recipe by recipe ID
+    /// <summary>
+    /// get ingredients list for a recipe by recipe ID
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe for which ingredients are being retrieved</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a list of IngredientListDTO for the specified recipe.</returns>
     public Task<List<IngredientListDTO>> GetIngredientsByRecipeAsync(int recipeId)
     {
         var result = _context
@@ -75,6 +86,7 @@ public class IngListRepository(AppDbContext context) : IIngListRepository
                 Qualifier = e.Qualifier,
                 SectionId = e.SectionId,
                 SectionName = e.Section != null ? e.Section.SectionName : null,
+                UpdateTimestamp = e.UpdateTimestamp,
             })
             .OrderBy(e => e.IngredientOrder)
             .ToListAsync();
@@ -82,5 +94,23 @@ public class IngListRepository(AppDbContext context) : IIngListRepository
         return result;
     }
 
-    // edit ingredients list for a recipe by recipe ID
+    /// <summary>
+    /// edit ingredients list for a recipe by recipe ID
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe for which ingredients are being edited</param>
+    /// <param name="ingredientsData">List of ingredient data to update</param>
+    /// <param name="sectionsData">List of section data related to the ingredients</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the number of updated ingredients (int).</returns>
+    public Task<int> EditIngredientsByRecipeAsync(int recipeId, List<IngredientListDTO> ingredientsData, List<SectionDTO>? sectionsData)
+    {
+        var result = _context.IngredientLists
+            .Where(i => i.RecipeId == recipeId && ingredientsData.Select(d => d.Id).Contains(i.Id))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(i => i.Quantity, i => ingredientsData.Single(d => d.Id == i.Id).Quantity ?? i.Quantity)
+                .SetProperty(i => i.UnitId, i => ingredientsData.Single(d => d.Id == i.Id).UnitId ?? i.UnitId)
+                .SetProperty(i => i.Qualifier, i => ingredientsData.Single(d => d.Id == i.Id).Qualifier ?? i.Qualifier)
+                .SetProperty(i => i.UpdateTimestamp, i => DateTime.UtcNow)
+            );
+        return result;
+    }
 }

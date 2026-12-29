@@ -12,6 +12,8 @@ public partial class Instruction
 
     public string InstructionText { get; set; } = null!;
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual Recipe Recipe { get; set; } = null!;
 
     public virtual RecipeSection? Section { get; set; }

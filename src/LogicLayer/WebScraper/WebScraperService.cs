@@ -21,6 +21,11 @@ public class WebScraperService(
     private readonly IIngredientParseService _ingredientParseService = ingredientParseService;
 
     #region Run Scraper
+    /// <summary>
+    /// Runs the web scraper on the specified URL and extracts recipe information
+    /// </summary>
+    /// <param name="url">The URL of the recipe page to scrape</param>
+    /// <returns>A DraftRecipeDTO containing the extracted recipe information</returns>
     public async Task<DraftRecipeDTO> RunScraperAsync(string url)
     {
         var document = await GetHtmlAsync(url);
@@ -86,7 +91,11 @@ public class WebScraperService(
 
 
     #region  Get HTML
-    // function to get the HTML content using AngleSharp
+    /// <summary>
+    /// Retrieves the HTML content of the specified URL using AngleSharp
+    /// </summary>
+    /// <param name="url">The URL of the web page to retrieve</param>
+    /// <returns>An IDocument representing the HTML content of the page</returns>
     public async Task<IDocument> GetHtmlAsync(string url)
     {
         // use default configuration for AngleSharp
@@ -102,7 +111,11 @@ public class WebScraperService(
 
 
     #region Sample Classes
-    // sample HTML elements to see if one of the popular CMS class sets is used
+    /// <summary>
+    /// Samples the CSS classes used in the HTML document to identify popular CMS class sets
+    /// </summary>
+    /// <param name="document">The HTML document to analyze</param>
+    /// <returns>A string representing the identified CMS class set, or "none" if not found</returns>
     public string SampleCssClasses(IDocument document)
     {
         // set the options for return
@@ -128,7 +141,11 @@ public class WebScraperService(
 
 
     #region  Map Class Patterns
-    // mapping of each CMS class set to recipe data
+    /// <summary>
+    /// Maps the identified CMS class set to the corresponding recipe data patterns
+    /// </summary>
+    /// <param name="pattern">The identified CMS class set pattern</param>
+    /// <returns>A dictionary mapping recipe data fields to their corresponding CSS class names, or null if the pattern is not recognized</returns>
     public Dictionary<string, string?>? MapCssClassPatterns(string pattern)
     {
         string titlePattern;
@@ -310,7 +327,16 @@ public class WebScraperService(
 
 
     #region Build Recipe Summary
-    // build recipe summary
+    /// <summary>
+    /// Builds a recipe summary from the HTML document using the specified CSS class patterns
+    /// </summary>
+    /// <param name="document">The HTML document to extract recipe data from</param>
+    /// <param name="titlePattern">The CSS class pattern for the recipe title</param>
+    /// <param name="descriptionPattern">The CSS class pattern for the recipe description</param>
+    /// <param name="prepTimePattern">The CSS class pattern for the preparation time</param>
+    /// <param name="cookTimePattern">The CSS class pattern for the cooking time</param>
+    /// <param name="servingsPattern">The CSS class pattern for the servings</param>
+    /// <returns>A RecipeDTO containing the extracted recipe summary</returns>
     public RecipeDTO BuildRecipeSummary(
         IDocument document,
         string titlePattern = "",
@@ -402,7 +428,7 @@ public class WebScraperService(
 
         // bake temp
         (bakeTemp, tempUnit) = _fallbackHeuristics.ExtractBakeTemp(document);
-        _ = new RecipeDTO();
+        // _ = new RecipeDTO();
         RecipeDTO? recipeSummary;
         if (bakeTemp != null)
         {
@@ -417,6 +443,7 @@ public class WebScraperService(
                 CookTime = recipeCook,
                 BakeTemp = bakeTemp,
                 Temp_unit = tempUnit,
+                UpdateTimestamp = DateTime.UtcNow
             };
         }
         else
@@ -428,6 +455,7 @@ public class WebScraperService(
                 Servings = recipeServings,
                 PrepTime = recipePrep,
                 CookTime = recipeCook,
+                UpdateTimestamp = DateTime.UtcNow
             };
         }
 
@@ -449,7 +477,12 @@ public class WebScraperService(
 
 
     #region Build Instructions
-    // build instructions
+    /// <summary>
+    /// Builds Instructions from the HTML document using the specified CSS class pattern
+    /// </summary>
+    /// <param name="document">The HTML document to extract instructions from</param>
+    /// <param name="instructionsPattern">The CSS class pattern for the instructions</param>
+    /// <returns>A list of InstructionDTO containing the extracted instructions</returns>
     public List<InstructionDTO> BuildRecipeInstructions(
         IDocument document,
         string instructionsPattern = ""
@@ -477,7 +510,7 @@ public class WebScraperService(
         foreach (var i in instructionsList)
         {
             instructionDTOs.Add(
-                new InstructionDTO { StepNumber = stepNumber, InstructionText = i }
+                new InstructionDTO { StepNumber = stepNumber, InstructionText = i, UpdateTimestamp = DateTime.UtcNow }
             );
             stepNumber++;
         }
@@ -488,7 +521,13 @@ public class WebScraperService(
 
 
     #region Build Tags
-    // add descriptors
+    /// <summary>
+    /// Builds recipe tags from the HTML document using the specified CSS class patterns
+    /// </summary>
+    /// <param name="document">The HTML document to extract tags from</param>
+    /// <param name="coursePattern">The CSS class pattern for the course/recipe type</param>
+    /// <param name="cuisinePattern">The CSS class pattern for the cuisine</param>
+    /// <returns>A TagStringsDTO containing the extracted tags</returns>
     public TagStringsDTO BuildRecipeTags(
         IDocument document,
         string coursePattern = "",

@@ -10,6 +10,8 @@ public partial class RecipeSection
 
     public int SortOrder { get; set; }
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual ICollection<Instruction> Instructions { get; set; } = [];
 
     public virtual Recipe Recipe { get; set; } = null!;

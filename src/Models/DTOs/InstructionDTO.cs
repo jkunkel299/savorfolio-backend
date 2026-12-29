@@ -13,4 +13,6 @@ public class InstructionDTO
     public int StepNumber { get; set; }
 
     public string InstructionText { get; set; } = null!;
+
+    public required DateTime UpdateTimestamp { get; set; }
 }

@@ -14,5 +14,7 @@ public partial class RecipeTag
 
     public string[] Dietary { get; set; } = [];
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual Recipe Recipe { get; set; } = null!;
 }

@@ -70,6 +70,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.CustomTagId).HasColumnName("custom_tag_id");
             entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.CustomTag)
@@ -100,6 +101,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.IngredientOrder).HasColumnName("ingredient_order");
             entity.Property(e => e.UnitId).HasColumnName("unit_id");
             entity.Property(e => e.Qualifier).HasColumnName("qualifier");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Ingredient)
@@ -132,6 +134,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.Id).UseIdentityAlwaysColumn().HasColumnName("id");
             entity.Property(e => e.Name).HasMaxLength(100).HasColumnName("name");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
         });
 
         modelBuilder.Entity<IngredientVariant>(entity =>
@@ -146,6 +149,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Name).HasMaxLength(400).HasColumnName("name");
             entity.Property(e => e.PluralName).HasMaxLength(400).HasColumnName("plural_name");
             entity.Property(e => e.TypeId).HasColumnName("type_id");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Type)
@@ -163,6 +167,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
             entity.Property(e => e.SectionId).HasColumnName("section_id");
             entity.Property(e => e.StepNumber).HasColumnName("step_number");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Recipe)
@@ -183,9 +188,10 @@ public partial class AppDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("Notes_pkey");
 
             entity.Property(e => e.Id).UseIdentityAlwaysColumn().HasColumnName("id");
-            entity.Property(e => e.Note1).HasColumnName("note");
+            entity.Property(e => e.NoteText).HasColumnName("note");
             entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
             entity.Property(e => e.UserId).HasColumnName("user_id");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Recipe)
@@ -214,6 +220,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Servings).HasMaxLength(20).HasColumnName("servings");
             entity.Property(e => e.Temp_unit).HasColumnName("temp_unit").HasConversion<string>();
             entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
         });
 
         modelBuilder.Entity<RecipeSection>(entity =>
@@ -226,6 +233,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
             entity.Property(e => e.SectionName).HasMaxLength(40).HasColumnName("section_name");
             entity.Property(e => e.SortOrder).HasColumnName("sort_order");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Recipe)
@@ -243,6 +251,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Recipe_type).HasColumnName("type_tag").HasConversion<string>();
             entity.Property(e => e.Cuisine).HasColumnName("cuisine_tag").HasConversion<string>();
             entity.Property(e => e.Dietary).HasColumnName("dietary_tag").HasColumnType("text[]");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(d => d.Recipe)
@@ -260,6 +269,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Abbreviation).HasMaxLength(10).HasColumnName("abbreviation");
             entity.Property(e => e.Name).HasMaxLength(20).HasColumnName("name");
             entity.Property(e => e.PluralName).HasMaxLength(20).HasColumnName("plural_name");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
         });
 
         modelBuilder.Entity<User>(entity =>
@@ -274,6 +284,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.Id).UseIdentityAlwaysColumn().HasColumnName("id");
             entity.Property(e => e.Email).HasMaxLength(50).HasColumnName("email");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
             // entity.Property(e => e.Username).HasMaxLength(30).HasColumnName("username");
             entity
                 .Property(u => u.PasswordHash)
@@ -293,6 +304,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.RecipeId).HasColumnName("recipe_id");
             entity.Property(e => e.UserId).HasColumnName("user_id");
+            entity.Property(e => e.UpdateTimestamp).HasColumnName("update_ts");
 
             entity
                 .HasOne(ur => ur.Recipe)

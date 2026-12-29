@@ -11,6 +11,11 @@ public class UnitsRepository(AppDbContext context) : IUnitsRepository
 {
     private readonly AppDbContext _context = context;
 
+    /// <summary>
+    /// Searches the Units table for entries matching the given search term
+    /// </summary>
+    /// <param name="searchTerm">The term to search for in the Units table</param>
+    /// <returns>A list of UnitDTO objects matching the search term</returns>
     public async Task<List<UnitDTO>> SearchUnitTableAsync(string searchTerm)
     {
         var query =
@@ -21,6 +26,7 @@ public class UnitsRepository(AppDbContext context) : IUnitsRepository
                 Name = u.Name,
                 Abbreviation = u.Abbreviation,
                 PluralName = u.PluralName!,
+                UpdateTimestamp = u.UpdateTimestamp
             };
 
         if (_context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
@@ -55,6 +61,11 @@ public class UnitsRepository(AppDbContext context) : IUnitsRepository
         return await query.Take(10).ToListAsync();
     }
 
+    /// <summary>
+    /// Returns the name of the first unit matching the search term, or "none" if no match is found.
+    /// </summary>
+    /// <param name="searchTerm">The term to search for in the Units table</param>
+    /// <returns>The name of the first matching unit, or "none" if no match is found</returns>
     public async Task<string> UnitSearchReturnStringAsync(string? searchTerm)
     {
         if (searchTerm == null || searchTerm == "")

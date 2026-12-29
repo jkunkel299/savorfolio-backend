@@ -11,6 +11,11 @@ public class IngredientRepository(AppDbContext context) : IIngredientRepository
 {
     private readonly AppDbContext _context = context;
 
+    /// <summary>
+    /// search for ingredient variant by name
+    /// </summary>
+    /// <param name="searchTerm"></param>
+    /// <returns></returns>
     public async Task<List<IngredientVariantDTO>> SearchByNameAsync(string searchTerm)
     {
         searchTerm = searchTerm.ToLower();
@@ -54,11 +59,17 @@ public class IngredientRepository(AppDbContext context) : IIngredientRepository
                 TypeId = i.TypeId,
                 IngredientCategory = i.Type!.Name,
                 PluralName = i.PluralName!,
+                UpdateTimestamp = i.UpdateTimestamp,
             })
             .Take(10)
             .ToListAsync();
     }
 
+    /// <summary>
+    /// search for ingredient variant by name and return a list of matching names
+    /// </summary>
+    /// <param name="searchTerm"></param>
+    /// <returns></returns>
     public async Task<List<string>> IngredientSearchReturnStringAsync(string? searchTerm)
     {
         List<string> ingNames = [];

@@ -13,7 +13,11 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
     private readonly AppDbContext _context = context;
 
     #region get recipe by ID
-    // queries recipe database for recipe by ID
+    /// <summary>
+    /// queries recipe database for recipe by ID
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe to retrieve</param>
+    /// <returns>RecipeDTO</returns>
     public async Task<RecipeDTO> ReturnRecipeByIdAsync(int recipeId)
     {
         var result = await _context
@@ -28,6 +32,7 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
                 BakeTemp = r.BakeTemp,
                 Temp_unit = r.Temp_unit,
                 Description = r.Description,
+                UpdateTimestamp = r.UpdateTimestamp,
             })
             .SingleOrDefaultAsync();
 
@@ -36,7 +41,11 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
     #endregion
 
     #region search recipes
-    // queries recipe database for recipes, including filtering
+    /// <summary>
+    /// Queries recipe database for recipes based on various filters
+    /// </summary>
+    /// <param name="filter">Filter criteria for querying recipes</param>
+    /// <returns>List of RecipeDTO</returns>
     public async Task<List<RecipeDTO>> ReturnRecipesFiltered(RecipeFilterRequestDTO filter)
     {
         var query = _context.Recipes.AsQueryable();
@@ -157,8 +166,10 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
                     Qualifier = ri.Qualifier,
                     UnitId = ri.UnitId,
                     UnitName = ri.Unit.Name,
+                    UpdateTimestamp = ri.UpdateTimestamp,
                 })
                 .ToList(),
+            UpdateTimestamp = r.UpdateTimestamp,
         });
 
         return await result.ToListAsync();
@@ -166,7 +177,11 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
     #endregion
 
     #region add new recipe
-    // Add new recipe to database, needs to return at least the recipe ID
+    /// <summary>
+    /// Adds a new recipe to the database and returns its ID
+    /// </summary>
+    /// <param name="recipeData">Recipe data to be added</param>
+    /// <returns>Newly created recipe ID</returns>
     public async Task<int> AddNewRecipeAsync(RecipeDTO recipeData)
     {
         // generate new recipe record to be input into Recipe table
@@ -179,6 +194,7 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
             BakeTemp = recipeData.BakeTemp,
             Temp_unit = recipeData.Temp_unit,
             Description = recipeData.Description,
+            UpdateTimestamp = DateTime.UtcNow,
         };
 
         // add new recipe to Recipe table and save changes
@@ -186,6 +202,31 @@ public class RecipeRepository(AppDbContext context) : IRecipeRepository
         await _context.SaveChangesAsync();
 
         return newRecipe.Id;
+    }
+    #endregion
+
+    #region edit recipe
+    /// <summary>
+    /// Edits an existing recipe in the database by its ID
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe to be edited</param>
+    /// <param name="recipeData">Updated recipe data</param>
+    /// <returns>Number of affected rows</returns>
+    /// <exception cref="ArgumentException">Thrown when the recipe with the specified ID is not found</exception>
+    public Task<int> EditRecipeAsync(int recipeId, RecipeDTO recipeData)
+    {
+        var recipe = _context.Recipes.FirstOrDefault(r => r.Id == recipeId) ?? throw new ArgumentException($"Recipe with ID {recipeId} not found.");
+        
+        recipe.Name = recipeData.Name;
+        recipe.Servings = recipeData.Servings;
+        recipe.CookTime = recipeData.CookTime;
+        recipe.PrepTime = recipeData.PrepTime;
+        recipe.BakeTemp = recipeData.BakeTemp;
+        recipe.Temp_unit = recipeData.Temp_unit;
+        recipe.Description = recipeData.Description;
+        recipe.UpdateTimestamp = DateTime.UtcNow;
+
+        return _context.SaveChangesAsync();
     }
     #endregion
 }

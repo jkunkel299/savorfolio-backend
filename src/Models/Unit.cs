@@ -10,5 +10,7 @@ public partial class Unit
 
     public string? PluralName { get; set; }
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual ICollection<IngredientList> IngredientLists { get; set; } = [];
 }

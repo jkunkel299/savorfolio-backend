@@ -10,6 +10,12 @@ public class AuthManager(IUserRepository userRepository, IAuthService authServic
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IAuthService _authService = authService;
 
+    /// <summary>
+    /// Registers a new user with the provided registration details
+    /// </summary>
+    /// <param name="userRegister">The registration details of the new user</param>
+    /// <returns>An OperationResult indicating the success or failure of the registration</returns>
+    /// </summary>
     public async Task<OperationResult<IResult>> RegisterUserAsync(UserRegisterDTO userRegister)
     {
         var result = new OperationResult<IResult>();
@@ -41,6 +47,12 @@ public class AuthManager(IUserRepository userRepository, IAuthService authServic
         return result;
     }
 
+    /// <summary>
+    /// Logs in a user with the provided login details and sets authentication cookies in the HTTP context
+    /// </summary>
+    /// <param name="userLogin">The login details of the user</param>
+    /// <param name="context">The HTTP context to set authentication cookies</param>
+    /// <returns>An OperationResult indicating the success or failure of the login</returns>
     public async Task<OperationResult<IResult>> LoginUserAsync(
         UserLoginDTO userLogin,
         HttpContext context
@@ -71,6 +83,7 @@ public class AuthManager(IUserRepository userRepository, IAuthService authServic
             Email = user.Email,
             PasswordHash = user.PasswordHash,
             PasswordSalt = user.PasswordSalt,
+            UpdateTimestamp = user.UpdateTimestamp
         };
 
         await _authService.GenerateCookies(userDTO, context);

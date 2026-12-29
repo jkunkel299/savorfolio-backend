@@ -11,4 +11,6 @@ public class UnitDTO : IDTOInterface
     public string Abbreviation { get; set; } = null!;
 
     public string? PluralName { get; set; }
+
+    public required DateTime UpdateTimestamp { get; set; }
 }

@@ -1,4 +1,4 @@
-/* Data access layer to Instructions entity */
+/* Data access layer to Tags entity */
 
 using savorfolio_backend.Data;
 using savorfolio_backend.Interfaces;
@@ -13,6 +13,12 @@ public class TagsRepository(AppDbContext context) : ITagsRepository
 {
     private readonly AppDbContext _context = context;
 
+    /// <summary>
+    /// Adds new tags for a recipe to the database
+    /// </summary>
+    /// <param name="recipeTags"></param>
+    /// <param name="recipeId"></param>
+    /// <returns>Number of records added</returns>
     public int AddNewRecipeTags(RecipeTagDTO recipeTags, int recipeId)
     {
         var newTag = new RecipeTag
@@ -22,6 +28,7 @@ public class TagsRepository(AppDbContext context) : ITagsRepository
             Recipe_type = recipeTags.Recipe_type,
             Cuisine = recipeTags.Cuisine,
             Dietary = [.. recipeTags.Dietary.Select(d => d.GetEnumMemberValue()) ?? []],
+            UpdateTimestamp = DateTime.UtcNow
         };
         _context.RecipeTags.Add(newTag);
 
@@ -29,6 +36,12 @@ public class TagsRepository(AppDbContext context) : ITagsRepository
         return result;
     }
 
+    /// <summary>
+    /// Retrieves the tags for a specific recipe as a TagStringsDTO
+    /// </summary>
+    /// <param name="recipeId"></param>
+    /// <returns>TagStringsDTO containing the tags for the specified recipe</returns>
+    /// <exception cref="Exception"></exception>
     public TagStringsDTO GetTagsByRecipe(int recipeId)
     {
         // get the record that matches the given recipeId, or throw exception

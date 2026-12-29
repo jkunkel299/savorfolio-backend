@@ -8,7 +8,9 @@ public partial class Note
 
     public int RecipeId { get; set; }
 
-    public string Note1 { get; set; } = null!;
+    public string NoteText { get; set; } = null!;
+
+    public required DateTime UpdateTimestamp { get; set; }
 
     public virtual Recipe Recipe { get; set; } = null!;
 

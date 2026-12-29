@@ -10,6 +10,8 @@ public partial class IngredientVariant
 
     public string? PluralName { get; set; }
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual ICollection<IngredientList> IngredientLists { get; set; } = [];
 
     public virtual IngredientType? Type { get; set; } = null;

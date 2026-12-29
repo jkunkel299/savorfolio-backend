@@ -13,4 +13,6 @@ public partial class IngredientVariantDTO : IDTOInterface
     public int TypeId { get; set; }
 
     public required string IngredientCategory { get; set; }
+
+    public required DateTime UpdateTimestamp { get; set; }
 }

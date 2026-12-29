@@ -12,6 +12,13 @@ public class InstructionsRepository(AppDbContext context) : IInstructionsReposit
 {
     private readonly AppDbContext _context = context;
 
+    /// <summary>
+    /// Adds new instructions for a recipe
+    /// </summary>
+    /// <param name="instructionsData">List of instruction data to add</param>
+    /// <param name="recipeId">ID of the recipe for which instructions are being added</param>
+    /// <param name="sectionsData">List of section data related to the instructions</param>
+    /// <returns>Number of affected rows</returns>
     public int AddNewRecipeIns(
         List<InstructionDTO> instructionsData,
         int recipeId,
@@ -41,6 +48,7 @@ public class InstructionsRepository(AppDbContext context) : IInstructionsReposit
                 SectionId = sectionId,
                 StepNumber = instruction.StepNumber,
                 InstructionText = instruction.InstructionText,
+                UpdateTimestamp = DateTime.UtcNow,
             };
             Console.WriteLine(
                 $"Adding instruction step {newInstruction.StepNumber} with RecipeId {recipeId}"
@@ -53,6 +61,11 @@ public class InstructionsRepository(AppDbContext context) : IInstructionsReposit
         return result;
     }
 
+    /// <summary>
+    /// Retrieves instructions for a specific recipe
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe for which instructions are being retrieved</param>
+    /// <returns>List of InstructionDTO</returns>
     public Task<List<InstructionDTO>> GetInstructionsByRecipeAsync(int recipeId)
     {
         var result = _context
@@ -65,10 +78,31 @@ public class InstructionsRepository(AppDbContext context) : IInstructionsReposit
                 InstructionText = e.InstructionText,
                 SectionId = e.SectionId,
                 SectionName = e.Section != null ? e.Section.SectionName : null,
+                UpdateTimestamp = e.UpdateTimestamp,
             })
             .OrderBy(e => e.StepNumber)
             .ToListAsync();
 
+        return result;
+    }
+
+    /// <summary>
+    /// Edits instructions for a specific recipe based on the provided data
+    /// </summary>
+    /// <param name="recipeId">ID of the recipe for which instructions are being edited</param>
+    /// <param name="instructionsData">List of instruction data to update</param>
+    /// <param name="sectionsData">List of section data related to the instructions</param>
+    /// <returns>Number of affected rows</returns>
+    public Task<int> EditInstructionsByRecipeAsync(int recipeId, List<InstructionDTO> instructionsData, List<SectionDTO>? sectionsData)
+    {
+        var result = _context.Instructions
+            .Where(i => i.RecipeId == recipeId && instructionsData.Select(d => d.Id).Contains(i.Id))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(i => i.StepNumber, i => instructionsData.Single(d => d.Id == i.Id).StepNumber)
+                .SetProperty(i => i.InstructionText, i => instructionsData.Single(d => d.Id == i.Id).InstructionText ?? i.InstructionText)
+                .SetProperty(i => i.SectionId, i => instructionsData.Single(d => d.Id == i.Id).SectionId ?? i.SectionId)
+                .SetProperty(i => i.UpdateTimestamp, i => DateTime.UtcNow)
+            );
         return result;
     }
 }

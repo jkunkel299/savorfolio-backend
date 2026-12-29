@@ -18,6 +18,8 @@ public partial class Recipe
 
     public string? Description { get; set; }
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual ICollection<IngredientList> IngredientLists { get; set; } = [];
 
     public virtual ICollection<Instruction> Instructions { get; set; } = [];

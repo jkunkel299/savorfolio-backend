@@ -18,6 +18,8 @@ public partial class IngredientList
 
     public string? Qualifier { get; set; } = "";
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual IngredientVariant Ingredient { get; set; } = null!;
 
     public virtual Recipe Recipe { get; set; } = null!;

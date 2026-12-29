@@ -8,5 +8,7 @@ public partial class CustomTag
 
     public string TagName { get; set; } = null!;
 
+    public required DateTime UpdateTimestamp { get; set; }
+
     public virtual User User { get; set; } = null!;
 }

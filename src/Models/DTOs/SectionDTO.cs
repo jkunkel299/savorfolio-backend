@@ -9,4 +9,6 @@ public partial class SectionDTO
     public string SectionName { get; set; } = null!;
 
     public int SortOrder { get; set; }
+
+    public required DateTime UpdateTimestamp { get; set; }
 }

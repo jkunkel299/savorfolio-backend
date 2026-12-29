@@ -27,4 +27,6 @@ public class IngredientListDTO
     public string? UnitNamePlural { get; set; }
 
     public string? Qualifier { get; set; } = "";
+
+    public required DateTime UpdateTimestamp { get; set; }
 }

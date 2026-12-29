@@ -19,4 +19,6 @@ public class RecipeDTO
     public string? Description { get; set; }
 
     public List<IngredientListDTO> Ingredients { get; set; } = [];
+
+    public required DateTime UpdateTimestamp { get; set; }
 }
